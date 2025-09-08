@@ -35,7 +35,7 @@ public static function form(Form $form): Form
 
             Forms\Components\Select::make('field_id')
                 ->label('Lapangan')
-                ->relationship('lapangan', 'field_id') // pastikan relasi benar
+                ->relationship('lapangan', 'lapangan_name') // pastikan relasi benar
                 ->required(),
 
             Forms\Components\Grid::make(6)
@@ -61,31 +61,13 @@ public static function form(Form $form): Form
                 ->columns(12),
 
             // total_amount otomatis
-            Forms\Components\TextInput::make('total_amount')
+           Forms\Components\TextInput::make('total_amount')
                 ->label('Total Bayar')
-                ->disabled() // user tidak bisa input manual
-                ->dehydrated(true) // tetap tersimpan ke DB
-                ->live() // pantau perubahan field lain
-                ->afterStateHydrated(function ($component, $state, Forms\Get $get) {
-                    $start = $get('start_time');
-                    $end = $get('end_time');
-                    $fieldId = $get('field_id');
+                ->numeric()
+                ->disabled()
+                ->dehydrated(true),
 
-                    if (!$start || !$end || !$fieldId) {
-                        return;
-                    }
-
-                    $startTime = \Carbon\Carbon::parse($start);
-                    $endTime = \Carbon\Carbon::parse($end);
-                    $hours = $endTime->diffInHours($startTime);
-
-                    $hargaPerJam = \App\Models\Lapangan::find($fieldId)?->price ?? 0;
-                    $total = $hours * $hargaPerJam;
-
-                    $component->state($total);
-                })
-                ->formatStateUsing(fn ($state) => $state ? 'Rp ' . number_format($state, 0, ',', '.') : null),
-
+                
             Forms\Components\FileUpload::make('doc_tf')
                 ->label('Bukti TF')
                 ->directory('bukti-transfer'),
